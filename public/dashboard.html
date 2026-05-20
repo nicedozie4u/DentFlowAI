@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - DentFlow AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body class="bg-slate-950 text-slate-200">
+  <div class="flex h-screen">
+    <!-- Sidebar -->
+    <div class="w-64 bg-slate-900 border-r border-slate-700 p-4">
+      <h1 class="text-2xl font-bold text-teal-400 mb-8">DentFlow AI</h1>
+      <nav class="space-y-2">
+        <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 bg-slate-800 rounded-lg"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="/patients" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-users"></i> Patients</a>
+        <a href="/appointments" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-calendar"></i> Appointments</a>
+        <a href="/charting" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-tooth"></i> Charting</a>
+        <a href="/billing" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-file-invoice"></i> Billing</a>
+      </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 overflow-auto">
+      <div class="p-8">
+        <div class="flex justify-between items-center mb-8">
+          <h2 class="text-3xl font-semibold">Welcome back, <span id="userName"></span></h2>
+          <button onclick="logout()" class="px-4 py-2 bg-red-500 hover:bg-red-600 rounded-lg">Logout</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-4 gap-6 mb-10">
+          <div class="bg-slate-900 p-6 rounded-2xl">
+            <p class="text-slate-400">Total Patients</p>
+            <p class="text-4xl font-bold mt-2" id="totalPatients">48</p>
+          </div>
+          <div class="bg-slate-900 p-6 rounded-2xl">
+            <p class="text-slate-400">Today’s Appointments</p>
+            <p class="text-4xl font-bold mt-2 text-teal-400" id="todayAppts">12</p>
+          </div>
+          <div class="bg-slate-900 p-6 rounded-2xl">
+            <p class="text-slate-400">Pending Claims</p>
+            <p class="text-4xl font-bold mt-2 text-amber-400" id="pendingClaims">7</p>
+          </div>
+          <div class="bg-slate-900 p-6 rounded-2xl">
+            <p class="text-slate-400">AI Agents Active</p>
+            <p class="text-4xl font-bold mt-2 text-emerald-400">4</p>
+          </div>
+        </div>
+
+        <!-- AI Activity Feed -->
+        <h3 class="text-xl font-semibold mb-4 flex items-center gap-2">
+          <i class="fas fa-robot"></i> AI Agent Activity
+        </h3>
+        <div id="activityFeed" class="bg-slate-900 rounded-2xl p-6 max-h-96 overflow-auto space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loadDashboard() {
+      // Load user info
+      const res = await fetch('/api/me');
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('userName').textContent = data.user.name;
+      }
+
+      // Load stats
+      const statsRes = await fetch('/api/dashboard/stats');
+      const stats = await statsRes.json();
+      document.getElementById('totalPatients').textContent = stats.totalPatients;
+      document.getElementById('todayAppts').textContent = stats.todayAppointments;
+      document.getElementById('pendingClaims').textContent = stats.pendingClaims;
+
+      // Load AI logs
+      const logsRes = await fetch('/api/agent-logs');
+      const logs = await logsRes.json();
+      
+      const feed = document.getElementById('activityFeed');
+      feed.innerHTML = logs.map(log => `
+        <div class="flex gap-4 p-3 bg-slate-800 rounded-xl">
+          <div class="text-teal-400"><i class="fas fa-robot"></i></div>
+          <div class="flex-1">
+            <div class="font-medium">${log.agentName}</div>
+            <div class="text-sm text-slate-400">${log.action} • ${log.details}</div>
+            <div class="text-xs text-slate-500 mt-1">${log.timestamp}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function logout() {
+      fetch('/api/logout').then(() => window.location.href = '/');
+    }
+
+    // Load dashboard on page load
+    window.onload = loadDashboard;
+  </script>
+</body>
+</html>

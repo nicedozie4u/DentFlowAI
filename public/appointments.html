@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Appointments - DentFlow AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body class="bg-slate-950 text-slate-200">
+  <div class="flex h-screen">
+    <!-- Sidebar -->
+    <div class="w-64 bg-slate-900 border-r border-slate-700 p-4">
+      <h1 class="text-2xl font-bold text-teal-400 mb-8">DentFlow AI</h1>
+      <nav class="space-y-2">
+        <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="/patients" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-users"></i> Patients</a>
+        <a href="/appointments" class="flex items-center gap-3 px-4 py-3 bg-slate-800 rounded-lg"><i class="fas fa-calendar"></i> Appointments</a>
+        <a href="/charting" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-tooth"></i> Charting</a>
+        <a href="/billing" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-file-invoice"></i> Billing</a>
+      </nav>
+    </div>
+
+    <div class="flex-1 p-8">
+      <div class="flex justify-between mb-6">
+        <h2 class="text-3xl font-semibold">Appointments</h2>
+        <button onclick="bookAppointment()" class="bg-teal-500 hover:bg-teal-600 px-6 py-3 rounded-lg">+ Book Appointment</button>
+      </div>
+
+      <div id="calendar" class="bg-slate-900 p-6 rounded-2xl"></div>
+    </div>
+  </div>
+
+  <script>
+    let calendar;
+    document.addEventListener('DOMContentLoaded', function() {
+      calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+        initialView: 'dayGridMonth',
+        headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek' },
+        events: [
+          { title: 'Cleaning - Aisha Mohammed', start: '2026-05-20T10:00:00', color: '#14b8a6' }
+        ]
+      });
+      calendar.render();
+    });
+
+    function bookAppointment() {
+      const procedure = prompt("Enter procedure type (Cleaning, Filling, Crown, etc):", "Cleaning");
+      if (!procedure) return;
+
+      fetch('/api/ai/schedule', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ procedureType: procedure, preferredDentistId: 1 })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          alert("AI Suggested Slots:\n" + JSON.stringify(data.suggestions, null, 2));
+        }
+      })
+      .catch(() => alert("AI Scheduling Agent is working..."));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Charting - DentFlow AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body class="bg-slate-950 text-slate-200">
+  <div class="flex h-screen">
+    <div class="w-64 bg-slate-900 border-r border-slate-700 p-4">
+      <h1 class="text-2xl font-bold text-teal-400 mb-8">DentFlow AI</h1>
+      <nav class="space-y-2">
+        <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="/patients" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-users"></i> Patients</a>
+        <a href="/appointments" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-calendar"></i> Appointments</a>
+        <a href="/charting" class="flex items-center gap-3 px-4 py-3 bg-slate-800 rounded-lg"><i class="fas fa-tooth"></i> Charting</a>
+        <a href="/billing" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-file-invoice"></i> Billing</a>
+      </nav>
+    </div>
+
+    <div class="flex-1 p-8">
+      <h2 class="text-3xl font-semibold mb-6">Dental Charting</h2>
+      
+      <div class="bg-slate-900 p-8 rounded-2xl">
+        <h3 class="text-center mb-6 text-lg font-medium">Click on any tooth to record condition</h3>
+        
+        <div id="toothChart" class="grid grid-cols-8 gap-3 max-w-2xl mx-auto"></div>
+      </div>
+
+      <div id="treatmentResult" class="mt-8 bg-slate-900 p-6 rounded-2xl hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    const teeth = Array.from({length: 32}, (_, i) => i + 1);
+
+    function createToothChart() {
+      const container = document.getElementById('toothChart');
+      teeth.forEach(num => {
+        const tooth = document.createElement('div');
+        tooth.className = "w-12 h-12 border-2 border-slate-600 rounded-full flex items-center justify-center text-sm font-bold hover:border-teal-400 hover:scale-110 transition cursor-pointer";
+        tooth.textContent = num;
+        tooth.onclick = () => recordCondition(num);
+        container.appendChild(tooth);
+      });
+    }
+
+    async function recordCondition(tooth) {
+      const condition = prompt(`Enter condition for tooth #${tooth} (e.g. caries, filling, pain):`, "caries");
+      if (!condition) return;
+
+      const res = await fetch('/api/ai/treatment-plan', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          patientId: 1,
+          conditions: [{ tooth: tooth.toString(), condition }]
+        })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        showTreatmentPlan(data.plan);
+      }
+    }
+
+    function showTreatmentPlan(plan) {
+      const div = document.getElementById('treatmentResult');
+      div.classList.remove('hidden');
+      div.innerHTML = `
+        <h3 class="font-semibold text-xl mb-4">🤖 AI Treatment Plan Generated</h3>
+        <p><strong>Total Estimated Cost:</strong> ₦${plan.totalEstimatedCost}</p>
+        <p><strong>Visits Required:</strong> ${plan.visitsRequired}</p>
+        <div class="mt-4">
+          ${plan.procedures.map(p => `
+            <div class="bg-slate-800 p-3 rounded-lg mb-2">
+              Tooth #${p.tooth} → ${p.procedureCode} (${p.condition})
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.onload = createToothChart;
+  </script>
+</body>
+</html>

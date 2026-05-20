@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Patients - DentFlow AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body class="bg-slate-950 text-slate-200">
+  <div class="flex h-screen">
+    <!-- Sidebar (same as dashboard) -->
+    <div class="w-64 bg-slate-900 border-r border-slate-700 p-4">
+      <h1 class="text-2xl font-bold text-teal-400 mb-8">DentFlow AI</h1>
+      <nav class="space-y-2">
+        <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="/patients" class="flex items-center gap-3 px-4 py-3 bg-slate-800 rounded-lg"><i class="fas fa-users"></i> Patients</a>
+        <a href="/appointments" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-calendar"></i> Appointments</a>
+        <a href="/charting" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-tooth"></i> Charting</a>
+        <a href="/billing" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg"><i class="fas fa-file-invoice"></i> Billing</a>
+      </nav>
+    </div>
+
+    <div class="flex-1 p-8 overflow-auto">
+      <h2 class="text-3xl font-semibold mb-6">Patients</h2>
+
+      <div class="flex gap-4 mb-6">
+        <input type="text" id="searchInput" placeholder="Search patients..." 
+               class="flex-1 px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg focus:outline-none">
+        <button onclick="addPatient()" 
+                class="bg-teal-500 hover:bg-teal-600 px-6 py-3 rounded-lg font-medium">
+          + New Patient
+        </button>
+      </div>
+
+      <div class="bg-slate-900 rounded-2xl overflow-hidden">
+        <table class="w-full">
+          <thead class="bg-slate-800">
+            <tr>
+              <th class="text-left p-4">Name</th>
+              <th class="text-left p-4">Phone</th>
+              <th class="text-left p-4">Email</th>
+              <th class="text-left p-4">Insurance</th>
+              <th class="p-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="patientsTable" class="divide-y divide-slate-700"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loadPatients() {
+      // Mock data for demo (in real app, fetch from /api/patients)
+      const patients = [
+        { id:1, firstName:"Aisha", lastName:"Mohammed", phone:"08012345678", email:"aisha@example.com", insurance:"AXA Mansard" },
+        { id:2, firstName:"Emmanuel", lastName:"Okafor", phone:"09098765432", email:"emma@example.com", insurance:"Leadway" }
+      ];
+
+      const tbody = document.getElementById('patientsTable');
+      tbody.innerHTML = patients.map(p => `
+        <tr class="hover:bg-slate-800">
+          <td class="p-4">${p.firstName} ${p.lastName}</td>
+          <td class="p-4">${p.phone}</td>
+          <td class="p-4">${p.email}</td>
+          <td class="p-4">${p.insurance}</td>
+          <td class="p-4">
+            <button onclick="viewPatient(${p.id})" class="text-teal-400 hover:text-teal-300">View</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function addPatient() {
+      alert("Patient form would open here (demo)");
+    }
+
+    function viewPatient(id) {
+      alert(`Viewing patient #${id} details (demo)`);
+    }
+
+    window.onload = loadPatients;
+  </script>
+</body>
+</html>
